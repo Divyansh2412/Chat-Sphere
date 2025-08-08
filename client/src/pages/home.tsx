@@ -39,36 +39,12 @@ export default function Home() {
   const { data: conversations = [], refetch: refetchConversations } = useQuery({
     queryKey: ['/api/conversations'],
     enabled: isAuthenticated && !!user,
-    onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   }) as { data: ConversationWithDetails[], refetch: () => void };
 
   // Fetch messages for selected conversation
   const { data: conversationMessages = [] } = useQuery({
     queryKey: ['/api/conversations', selectedConversationId, 'messages'],
     enabled: !!selectedConversationId,
-    onError: (error) => {
-      if (isUnauthorizedError(error as Error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   }) as { data: (Message & { sender: User })[] };
 
   // Update messages when conversation changes or new messages arrive
@@ -90,7 +66,7 @@ export default function Home() {
     setSelectedConversationId(null);
   };
 
-  if (isLoading || !isAuthenticated || !user) {
+  if (isLoading || !isAuthenticated || !user?.id) {
     return (
       <div className="min-h-screen bg-whatsapp-light flex items-center justify-center">
         <div className="text-center">

@@ -20,7 +20,7 @@ export function useSocket() {
   const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!isAuthenticated || !user) return;
+    if (!isAuthenticated || !user?.id) return;
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${protocol}//${window.location.host}/ws`;
@@ -55,7 +55,7 @@ export function useSocket() {
               setMessages(prev => 
                 prev.map(msg => 
                   msg.id === data.messageId 
-                    ? { ...msg, deliveredAt: new Date().toISOString() }
+                    ? { ...msg, deliveredAt: new Date() }
                     : msg
                 )
               );
@@ -67,7 +67,7 @@ export function useSocket() {
               setMessages(prev => 
                 prev.map(msg => 
                   msg.id === data.messageId 
-                    ? { ...msg, readAt: new Date().toISOString() }
+                    ? { ...msg, readAt: new Date() }
                     : msg
                 )
               );
@@ -124,7 +124,7 @@ export function useSocket() {
   }, [isAuthenticated, user]);
 
   const sendMessage = (conversationId: string, content: string) => {
-    if (!socketRef.current || !user || socketRef.current.readyState !== WebSocket.OPEN) {
+    if (!socketRef.current || !user?.id || socketRef.current.readyState !== WebSocket.OPEN) {
       return false;
     }
 

@@ -75,7 +75,7 @@ export default function ConversationItem({
               {getUserDisplayName(conversation.otherUser)}
             </h3>
             <span className="text-xs text-whatsapp-gray">
-              {formatTime(conversation.lastMessage?.createdAt || null)}
+              {formatTime(conversation.lastMessage?.createdAt?.toString() || null)}
             </span>
           </div>
           

@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import ConversationItem from './conversation-item';
+import ProfileSettings from './profile-settings';
+import ContactSearch from './contact-search';
 import { Search, MessageCircle, MoreVertical } from 'lucide-react';
 import type { User, Conversation, Message } from '@shared/schema';
 
@@ -26,6 +28,10 @@ export default function Sidebar({
   onConversationSelect 
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
+
+  const handleConversationCreated = (conversationId: string) => {
+    onConversationSelect(conversationId);
+  };
 
   const filteredConversations = conversations.filter(conversation =>
     conversation.otherUser.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -62,9 +68,8 @@ export default function Sidebar({
             </Avatar>
           </div>
           <div className="flex items-center space-x-4 text-whatsapp-gray">
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-gray-100">
-              <MessageCircle className="h-4 w-4" />
-            </Button>
+            <ContactSearch currentUser={user} onConversationCreated={handleConversationCreated} />
+            <ProfileSettings user={user} />
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-gray-100">
               <MoreVertical className="h-4 w-4" />
             </Button>

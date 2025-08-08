@@ -21,6 +21,8 @@ export interface IStorage {
   // (IMPORTANT) these user operations are mandatory for Replit Auth.
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserProfileImage(userId: string, imageUrl: string): Promise<User>;
+  searchUsers(query: string, currentUserId: string): Promise<User[]>;
   
   // Conversation operations
   createConversation(conversation: InsertConversation): Promise<Conversation>;
@@ -67,6 +69,36 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async updateUserProfileImage(userId: string, imageUrl: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        profileImageUrl: imageUrl,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async searchUsers(query: string, currentUserId: string): Promise<User[]> {
+    const searchTerm = `%${query.toLowerCase()}%`;
+    return await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          sql`${users.id} != ${currentUserId}`,
+          or(
+            sql`LOWER(${users.firstName}) LIKE ${searchTerm}`,
+            sql`LOWER(${users.lastName}) LIKE ${searchTerm}`,
+            sql`LOWER(${users.email}) LIKE ${searchTerm}`
+          )
+        )
+      )
+      .limit(20);
+  }
+
   // Conversation operations
   async createConversation(conversationData: InsertConversation): Promise<Conversation> {
     const [conversation] = await db
@@ -91,9 +123,52 @@ export class DatabaseStorage implements IStorage {
   }>> {
     const userConversations = await db
       .select({
-        conversation: conversations,
-        otherUser: users,
-        lastMessage: messages,
+        id: conversations.id,
+        createdAt: conversations.createdAt,
+        updatedAt: conversations.updatedAt,
+        otherUserId: sql<string>`
+          (SELECT cp2.user_id 
+           FROM ${conversationParticipants} cp2 
+           WHERE cp2.conversation_id = ${conversations.id} 
+           AND cp2.user_id != ${userId} 
+           LIMIT 1)
+        `,
+        lastMessageId: sql<string | null>`
+          (SELECT m.id FROM ${messages} m
+           WHERE m.conversation_id = ${conversations.id}
+           ORDER BY m.created_at DESC
+           LIMIT 1)
+        `,
+        lastMessageContent: sql<string | null>`
+          (SELECT m.content FROM ${messages} m
+           WHERE m.conversation_id = ${conversations.id}
+           ORDER BY m.created_at DESC
+           LIMIT 1)
+        `,
+        lastMessageCreatedAt: sql<string | null>`
+          (SELECT m.created_at FROM ${messages} m
+           WHERE m.conversation_id = ${conversations.id}
+           ORDER BY m.created_at DESC
+           LIMIT 1)
+        `,
+        lastMessageSenderId: sql<string | null>`
+          (SELECT m.sender_id FROM ${messages} m
+           WHERE m.conversation_id = ${conversations.id}
+           ORDER BY m.created_at DESC
+           LIMIT 1)
+        `,
+        lastMessageDeliveredAt: sql<string | null>`
+          (SELECT m.delivered_at FROM ${messages} m
+           WHERE m.conversation_id = ${conversations.id}
+           ORDER BY m.created_at DESC
+           LIMIT 1)
+        `,
+        lastMessageReadAt: sql<string | null>`
+          (SELECT m.read_at FROM ${messages} m
+           WHERE m.conversation_id = ${conversations.id}
+           ORDER BY m.created_at DESC
+           LIMIT 1)
+        `,
         unreadCount: sql<number>`
           COALESCE(
             (SELECT COUNT(*)::int 
@@ -107,41 +182,44 @@ export class DatabaseStorage implements IStorage {
       })
       .from(conversations)
       .innerJoin(conversationParticipants, eq(conversationParticipants.conversationId, conversations.id))
-      .innerJoin(
-        conversationParticipants as typeof conversationParticipants & { alias: "other_participant" },
-        and(
-          eq((conversationParticipants as any).conversationId, conversations.id),
-          sql`${(conversationParticipants as any).user_id} != ${userId}`
-        )
-      )
-      .innerJoin(users, eq(users.id, (conversationParticipants as any).userId))
-      .leftJoin(
-        messages,
-        and(
-          eq(messages.conversationId, conversations.id),
-          sql`${messages.id} = (
-            SELECT m.id FROM ${messages} m
-            WHERE m.conversation_id = ${conversations.id}
-            ORDER BY m.created_at DESC
-            LIMIT 1
-          )`
-        )
-      )
-      .where(
-        sql`EXISTS (
-          SELECT 1 FROM ${conversationParticipants} cp
-          WHERE cp.conversation_id = ${conversations.id}
-          AND cp.user_id = ${userId}
-        )`
-      )
-      .orderBy(desc(sql`COALESCE(${messages.createdAt}, ${conversations.createdAt})`));
+      .where(eq(conversationParticipants.userId, userId))
+      .orderBy(desc(sql`COALESCE(
+        (SELECT m.created_at FROM ${messages} m
+         WHERE m.conversation_id = ${conversations.id}
+         ORDER BY m.created_at DESC
+         LIMIT 1),
+        ${conversations.createdAt}
+      )`));
 
-    return userConversations.map(row => ({
-      ...row.conversation,
-      otherUser: row.otherUser,
-      lastMessage: row.lastMessage,
-      unreadCount: row.unreadCount,
-    }));
+    // Get other users for each conversation
+    const conversationResults = [];
+    for (const row of userConversations) {
+      if (!row.otherUserId) continue;
+      
+      const otherUser = await this.getUser(row.otherUserId);
+      if (!otherUser) continue;
+
+      const lastMessage = row.lastMessageId ? {
+        id: row.lastMessageId,
+        conversationId: row.id,
+        senderId: row.lastMessageSenderId!,
+        content: row.lastMessageContent!,
+        createdAt: row.lastMessageCreatedAt,
+        deliveredAt: row.lastMessageDeliveredAt,
+        readAt: row.lastMessageReadAt,
+      } : null;
+
+      conversationResults.push({
+        id: row.id,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+        otherUser,
+        lastMessage,
+        unreadCount: row.unreadCount,
+      });
+    }
+
+    return conversationResults;
   }
 
   // Message operations
@@ -251,6 +329,37 @@ export class DatabaseStorage implements IStorage {
     });
 
     return newConversation;
+  }
+
+  async updateUserProfileImage(userId: string, imageUrl: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        profileImageUrl: imageUrl,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async searchUsers(query: string, currentUserId: string): Promise<User[]> {
+    const searchResults = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          sql`${users.id} != ${currentUserId}`,
+          or(
+            sql`LOWER(${users.firstName}) LIKE LOWER(${'%' + query + '%'})`,
+            sql`LOWER(${users.lastName}) LIKE LOWER(${'%' + query + '%'})`,
+            sql`LOWER(${users.email}) LIKE LOWER(${'%' + query + '%'})`
+          )
+        )
+      )
+      .limit(20);
+    
+    return searchResults;
   }
 }
 

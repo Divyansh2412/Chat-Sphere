@@ -44,7 +44,7 @@ export default function MessageBubble({ message, isFromCurrentUser }: MessageBub
             isFromCurrentUser ? "justify-end space-x-1" : "justify-between"
           )}>
             <span className="text-xs text-whatsapp-gray">
-              {formatTime(message.createdAt || new Date().toISOString())}
+              {formatTime(message.createdAt?.toString() || new Date().toISOString())}
             </span>
             {getStatusIcon()}
           </div>
