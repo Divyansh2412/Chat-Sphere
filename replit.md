@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack WhatsApp Web clone built with React, TypeScript, Express, and PostgreSQL. The application provides real-time messaging capabilities with a clean, modern interface that mimics the original WhatsApp Web experience. Users can authenticate via Replit Auth, engage in direct conversations, send and receive messages in real-time through WebSocket connections, and track message delivery/read status.
+This is a full-stack WhatsApp Web clone built with React, TypeScript, Express, and PostgreSQL. The application provides real-time messaging capabilities with a clean, modern interface that mimics the original WhatsApp Web experience. Users can authenticate via Replit Auth, engage in direct conversations, send and receive messages in real-time through WebSocket connections, track message delivery/read status, update their profile pictures, and search for new contacts to start conversations.
 
 ## User Preferences
 
@@ -67,3 +67,16 @@ Preferred communication style: Simple, everyday language.
 - Vite for client-side development and building
 
 **Real-time**: WebSocket implementation using native `ws` library with custom protocol for message types and user presence.
+
+## Recent Features Added
+
+### Profile Management (January 2025)
+- **Profile Picture Updates**: Users can update their profile pictures by providing image URLs through a dedicated settings dialog
+- **Profile Settings Component**: Modal interface accessible from the sidebar with avatar preview and image URL input
+- **Database Integration**: Profile image URLs are stored in the PostgreSQL users table with proper update mechanisms
+
+### Contact Management (January 2025)  
+- **User Search**: Real-time search functionality to find other users by name or email address
+- **Contact Discovery**: Search results display user avatars, names, and email addresses with pagination (limited to 20 results)
+- **Conversation Creation**: Direct integration to start new conversations with discovered contacts
+- **Search API**: Backend endpoint with proper filtering to exclude current user from results and SQL-based text matching
