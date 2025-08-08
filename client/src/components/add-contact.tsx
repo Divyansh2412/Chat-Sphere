@@ -22,7 +22,8 @@ export default function AddContact({ onContactAdded }: AddContactProps) {
 
   const addContactMutation = useMutation({
     mutationFn: async (contactData: { name: string; phoneNumber: string }) => {
-      return await apiRequest('/api/contacts/add', 'POST', contactData);
+      const response = await apiRequest('POST', '/api/contacts/add', contactData);
+      return await response.json();
     },
     onSuccess: (conversation: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });

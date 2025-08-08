@@ -22,22 +22,17 @@ export default function ContactSearch({ currentUser, onConversationCreated }: Co
   const queryClient = useQueryClient();
 
   const { data: searchResults = [], isLoading: isSearching } = useQuery({
-    queryKey: ['/api/users/search', searchQuery],
+    queryKey: [`/api/users/search?q=${encodeURIComponent(searchQuery)}`],
     enabled: searchQuery.length >= 2,
     retry: false,
   }) as { data: User[], isLoading: boolean };
 
   const createConversationMutation = useMutation({
     mutationFn: async (otherUserId: string) => {
-      return await apiRequest('/api/conversations/direct', {
-        method: 'POST',
-        body: JSON.stringify({ otherUserId }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await apiRequest('POST', '/api/conversations/direct', { otherUserId });
+      return await response.json();
     },
-    onSuccess: (conversation) => {
+    onSuccess: (conversation: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
       setIsOpen(false);
       setSearchQuery('');

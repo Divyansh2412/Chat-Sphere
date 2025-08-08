@@ -23,13 +23,8 @@ export default function ProfileSettings({ user }: ProfileSettingsProps) {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (imageUrl: string) => {
-      return await apiRequest('/api/user/profile-image', {
-        method: 'PUT',
-        body: JSON.stringify({ imageUrl }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await apiRequest('PUT', '/api/user/profile-image', { imageUrl });
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
