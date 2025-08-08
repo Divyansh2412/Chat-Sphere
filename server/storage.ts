@@ -23,6 +23,7 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserProfileImage(userId: string, imageUrl: string): Promise<User>;
   searchUsers(query: string, currentUserId: string): Promise<User[]>;
+  createContact(contactData: { name: string; phoneNumber: string }): Promise<User>;
   
   // Conversation operations
   createConversation(conversation: InsertConversation): Promise<Conversation>;
@@ -97,6 +98,23 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .limit(20);
+  }
+
+  async createContact(contactData: { name: string; phoneNumber: string }): Promise<User> {
+    const nameParts = contactData.name.trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+
+    const [user] = await db
+      .insert(users)
+      .values({
+        firstName,
+        lastName,
+        phoneNumber: contactData.phoneNumber,
+        email: `${contactData.phoneNumber}@demo.local`, // Demo email for contacts
+      })
+      .returning();
+    return user;
   }
 
   // Conversation operations
@@ -204,9 +222,9 @@ export class DatabaseStorage implements IStorage {
         conversationId: row.id,
         senderId: row.lastMessageSenderId!,
         content: row.lastMessageContent!,
-        createdAt: row.lastMessageCreatedAt,
-        deliveredAt: row.lastMessageDeliveredAt,
-        readAt: row.lastMessageReadAt,
+        createdAt: row.lastMessageCreatedAt ? new Date(row.lastMessageCreatedAt) : null,
+        deliveredAt: row.lastMessageDeliveredAt ? new Date(row.lastMessageDeliveredAt) : null,
+        readAt: row.lastMessageReadAt ? new Date(row.lastMessageReadAt) : null,
       } : null;
 
       conversationResults.push({
@@ -329,37 +347,6 @@ export class DatabaseStorage implements IStorage {
     });
 
     return newConversation;
-  }
-
-  async updateUserProfileImage(userId: string, imageUrl: string): Promise<User> {
-    const [user] = await db
-      .update(users)
-      .set({ 
-        profileImageUrl: imageUrl,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userId))
-      .returning();
-    return user;
-  }
-
-  async searchUsers(query: string, currentUserId: string): Promise<User[]> {
-    const searchResults = await db
-      .select()
-      .from(users)
-      .where(
-        and(
-          sql`${users.id} != ${currentUserId}`,
-          or(
-            sql`LOWER(${users.firstName}) LIKE LOWER(${'%' + query + '%'})`,
-            sql`LOWER(${users.lastName}) LIKE LOWER(${'%' + query + '%'})`,
-            sql`LOWER(${users.email}) LIKE LOWER(${'%' + query + '%'})`
-          )
-        )
-      )
-      .limit(20);
-    
-    return searchResults;
   }
 }
 

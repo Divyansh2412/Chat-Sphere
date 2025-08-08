@@ -134,6 +134,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add new contact
+  app.post('/api/contacts/add', isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const { name, phoneNumber } = req.body;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User ID not found" });
+      }
+
+      if (!name || !phoneNumber) {
+        return res.status(400).json({ message: "Name and phone number are required" });
+      }
+
+      // Create the new contact user
+      const newContact = await storage.createContact({ name, phoneNumber });
+      
+      // Create a direct conversation with the new contact
+      const conversation = await storage.getOrCreateDirectConversation(userId, newContact.id);
+      
+      res.json(conversation);
+    } catch (error) {
+      console.error("Error adding contact:", error);
+      res.status(500).json({ message: "Failed to add contact" });
+    }
+  });
+
   // Update user profile image
   app.put('/api/user/profile-image', isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {

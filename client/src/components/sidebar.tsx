@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import ConversationItem from './conversation-item';
 import ProfileSettings from './profile-settings';
 import ContactSearch from './contact-search';
+import AddContact from './add-contact';
 import { Search, MessageCircle, MoreVertical } from 'lucide-react';
 import type { User, Conversation, Message } from '@shared/schema';
 
@@ -67,7 +68,8 @@ export default function Sidebar({
               </AvatarFallback>
             </Avatar>
           </div>
-          <div className="flex items-center space-x-4 text-whatsapp-gray">
+          <div className="flex items-center space-x-2 text-whatsapp-gray">
+            <AddContact onContactAdded={handleConversationCreated} />
             <ContactSearch currentUser={user} onConversationCreated={handleConversationCreated} />
             <ProfileSettings user={user} />
             <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-gray-100">
