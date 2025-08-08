@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Web Clone - Messaging Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'whatsapp': {
+                        'primary': '#25D366',
+                        'secondary': '#128C7E',
+                        'dark': '#111B21',
+                        'gray': '#667781',
+                        'light': '#F0F2F5',
+                        'chat': '#E5DDD5',
+                        'bubble-sent': '#D9FDD3',
+                        'bubble-received': '#FFFFFF'
+                    }
+                },
+                fontFamily: {
+                    'inter': ['Inter', 'system-ui', 'sans-serif']
+                }
+            }
+        }
+    };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="font-inter bg-whatsapp-light overflow-hidden h-screen">
+    <!-- @COMPONENT: MainContainer -->
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar [conversations list, search, profile] -->
+        <div class="w-full md:w-80 lg:w-96 bg-white border-r border-gray-200 flex flex-col" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="bg-whatsapp-light p-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <!-- User profile photo placeholder -->
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="User Profile" 
+                             class="w-10 h-10 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
+                             data-bind="user.avatar">
+                    </div>
+                    <div class="flex items-center space-x-4 text-whatsapp-gray">
+                        <button class="hover:bg-gray-100 p-2 rounded-full transition-colors" data-event="click:handleNewChat">
+                            <i class="fas fa-comment-alt text-lg"></i>
+                        </button>
+                        <button class="hover:bg-gray-100 p-2 rounded-full transition-colors" data-event="click:handleMenu">
+                            <i class="fas fa-ellipsis-v text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="p-3 bg-white border-b border-gray-200">
+                <div class="relative">
+                    <input type="text" 
+                           placeholder="Search or start new chat" 
+                           class="w-full bg-whatsapp-light rounded-lg py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-whatsapp-primary focus:bg-white transition-colors"
+                           data-bind="searchQuery"
+                           data-event="input:handleSearch">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-whatsapp-gray text-sm"></i>
+                </div>
+            </div>
+
+            <!-- Conversations List -->
+            <div class="flex-1 overflow-y-auto">
+                <!-- @MAP: conversations.map(conversation => ( -->
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item active" data-conversation-id="1" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Professional woman with warm smile for business context -->
+                        <img src="https://pixabay.com/get/gff6d5cd2f42a35f2b1fe1c6da73e0cf3c9a8743f925bb34c43c7803e88d3b6863271a9bc7a8dcbcb6dd338a7d9f3a57cd532d32d221026719a6e5bcbde43d7c0_1280.jpg" 
+                             alt="Sarah Johnson" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">Sarah Johnson</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">2:30 PM</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">Hey! Are we still on for the meeting tomorrow?</p>
+                                <div class="flex items-center space-x-1">
+                                    <span class="bg-whatsapp-primary text-white text-xs rounded-full px-2 py-1 min-w-5 text-center" data-bind="conversation.unreadCount">2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item" data-conversation-id="2" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Young professional man with confident expression -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="Michael Chen" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">Michael Chen</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">1:15 PM</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-double text-blue-500 text-xs mr-1"></i>
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">Perfect! I'll send the files over right now.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item" data-conversation-id="3" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Friendly woman with casual professional look -->
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="Emma Rodriguez" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">Emma Rodriguez</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">11:45 AM</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-double text-whatsapp-gray text-xs mr-1"></i>
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">Thanks for the update! Looking forward to it.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item" data-conversation-id="4" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Mature businessman with professional demeanor -->
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="David Kim" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">David Kim</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">10:20 AM</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-whatsapp-gray text-xs mr-1"></i>
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">Let me know when you're available for a call</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item" data-conversation-id="5" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Young woman with bright smile and creative energy -->
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="Lisa Park" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">Lisa Park</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">Yesterday</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-double text-blue-500 text-xs mr-1"></i>
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">Absolutely! The design looks fantastic 🎨</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item" data-conversation-id="6" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Professional man with glasses and thoughtful expression -->
+                        <img src="https://images.unsplash.com/photo-1507591064344-4c6ce005b128?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="Alex Turner" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">Alex Turner</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">Yesterday</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-double text-whatsapp-gray text-xs mr-1"></i>
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">I'll review the documents and get back to you</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hover:bg-whatsapp-light border-b border-gray-100 cursor-pointer transition-colors conversation-item" data-conversation-id="7" data-event="click:selectConversation">
+                    <div class="flex items-center p-3 space-x-3">
+                        <!-- Friendly woman with professional attire and warm expression -->
+                        <img src="https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" 
+                             alt="Rachel Green" 
+                             class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-medium text-whatsapp-dark truncate" data-bind="conversation.name">Rachel Green</h3>
+                                <span class="text-xs text-whatsapp-gray" data-bind="conversation.lastMessageTime">Tuesday</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check-double text-blue-500 text-xs mr-1"></i>
+                                <p class="text-sm text-whatsapp-gray truncate" data-bind="conversation.lastMessage">Great job on the presentation!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: ChatArea [main messaging interface] -->
+        <div class="flex-1 flex flex-col" id="chatArea">
+            <!-- Chat Header -->
+            <div class="bg-whatsapp-light p-4 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <button class="md:hidden text-whatsapp-gray hover:text-whatsapp-dark" data-event="click:toggleSidebar">
+                        <i class="fas fa-arrow-left text-lg"></i>
+                    </button>
+                    <!-- Active conversation contact photo -->
+                    <img src="https://pixabay.com/get/g526448efe6859094c8ae76b911a0ccc6a2a2c9dbfc98c6e5621355e9b6ecd26b507bdea74f1ac591d5874a7e51958f7a331a7bc85c8f1f0d14b2ad23c1cd07f0_1280.jpg" 
+                         alt="Sarah Johnson" 
+                         class="w-10 h-10 rounded-full object-cover"
+                         data-bind="activeConversation.avatar">
+                    <div>
+                        <h2 class="font-medium text-whatsapp-dark" data-bind="activeConversation.name">Sarah Johnson</h2>
+                        <p class="text-sm text-whatsapp-gray" data-bind="activeConversation.status">online</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 text-whatsapp-gray">
+                    <button class="hover:bg-gray-100 p-2 rounded-full transition-colors" data-event="click:handleVideoCall">
+                        <i class="fas fa-video text-lg"></i>
+                    </button>
+                    <button class="hover:bg-gray-100 p-2 rounded-full transition-colors" data-event="click:handleVoiceCall">
+                        <i class="fas fa-phone text-lg"></i>
+                    </button>
+                    <button class="hover:bg-gray-100 p-2 rounded-full transition-colors" data-event="click:handleChatMenu">
+                        <i class="fas fa-ellipsis-v text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 bg-whatsapp-chat" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0id2hhdHNhcHAtYmciIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2U1ZGRkNSIvPjxjaXJjbGUgY3g9IjE1IiBjeT0iMTUiIHI9IjEuNSIgZmlsbD0iI2RkY2NiZCIgb3BhY2l0eT0iMC4zIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI3doYXRzYXBwLWJnKSIvPjwvc3ZnPg==');">
+                <!-- @MAP: messages.map(message => ( -->
+                
+                <!-- Received Message -->
+                <div class="flex justify-start">
+                    <div class="max-w-xs lg:max-w-md">
+                        <div class="bg-white rounded-lg rounded-tl-sm p-3 shadow-sm" data-mock="true">
+                            <p class="text-whatsapp-dark text-sm" data-bind="message.content">Hey! Are we still on for the meeting tomorrow? I have some new ideas to discuss.</p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-xs text-whatsapp-gray" data-bind="message.timestamp">2:28 PM</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sent Message -->
+                <div class="flex justify-end">
+                    <div class="max-w-xs lg:max-w-md">
+                        <div class="bg-whatsapp-bubble-sent rounded-lg rounded-tr-sm p-3 shadow-sm" data-mock="true">
+                            <p class="text-whatsapp-dark text-sm" data-bind="message.content">Absolutely! I'll be there at 10 AM. Looking forward to hearing your ideas.</p>
+                            <div class="flex items-center justify-end mt-1 space-x-1">
+                                <span class="text-xs text-whatsapp-gray" data-bind="message.timestamp">2:29 PM</span>
+                                <i class="fas fa-check-double text-blue-500 text-xs" data-bind="message.readStatus"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Received Message -->
+                <div class="flex justify-start">
+                    <div class="max-w-xs lg:max-w-md">
+                        <div class="bg-white rounded-lg rounded-tl-sm p-3 shadow-sm" data-mock="true">
+                            <p class="text-whatsapp-dark text-sm" data-bind="message.content">Perfect! I'll also bring the project timeline we discussed.</p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-xs text-whatsapp-gray" data-bind="message.timestamp">2:30 PM</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sent Message -->
+                <div class="flex justify-end">
+                    <div class="max-w-xs lg:max-w-md">
+                        <div class="bg-whatsapp-bubble-sent rounded-lg rounded-tr-sm p-3 shadow-sm" data-mock="true">
+                            <p class="text-whatsapp-dark text-sm" data-bind="message.content">That sounds great. See you tomorrow! 👍</p>
+                            <div class="flex items-center justify-end mt-1 space-x-1">
+                                <span class="text-xs text-whatsapp-gray" data-bind="message.timestamp">2:31 PM</span>
+                                <i class="fas fa-check-double text-whatsapp-gray text-xs" data-bind="message.deliveryStatus"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="flex justify-start" id="typingIndicator" style="display: none;" data-bind="isTyping">
+                    <div class="max-w-xs lg:max-w-md">
+                        <div class="bg-white rounded-lg rounded-tl-sm p-3 shadow-sm">
+                            <div class="flex items-center space-x-1">
+                                <div class="flex space-x-1">
+                                    <div class="w-2 h-2 bg-whatsapp-gray rounded-full animate-bounce" style="animation-delay: 0ms;"></div>
+                                    <div class="w-2 h-2 bg-whatsapp-gray rounded-full animate-bounce" style="animation-delay: 150ms;"></div>
+                                    <div class="w-2 h-2 bg-whatsapp-gray rounded-full animate-bounce" style="animation-delay: 300ms;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <!-- Message Input Area -->
+            <div class="bg-whatsapp-light p-4 border-t border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <button class="text-whatsapp-gray hover:text-whatsapp-dark transition-colors" data-event="click:handleAttachment">
+                        <i class="fas fa-paperclip text-xl"></i>
+                    </button>
+                    
+                    <div class="flex-1 relative">
+                        <input type="text" 
+                               placeholder="Type a message" 
+                               class="w-full bg-white rounded-full py-3 px-4 pr-12 focus:outline-none focus:ring-2 focus:ring-whatsapp-primary transition-all"
+                               data-bind="messageInput"
+                               data-event="keypress:handleSendMessage">
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-whatsapp-gray hover:text-whatsapp-dark transition-colors" 
+                                data-event="click:toggleEmojiPicker">
+                            <i class="fas fa-smile text-lg"></i>
+                        </button>
+                    </div>
+                    
+                    <button class="bg-whatsapp-primary text-white rounded-full p-3 hover:bg-whatsapp-secondary transition-colors" 
+                            data-event="click:sendMessage">
+                        <i class="fas fa-paper-plane text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ChatArea -->
+    </div>
+    <!-- @END_COMPONENT: MainContainer -->
+
+    <!-- @STATE: activeConversationId:string = "1" -->
+    <!-- @STATE: messages:Array = [] -->
+    <!-- @STATE: isTyping:boolean = false -->
+    <!-- @STATE: messageInput:string = "" -->
+
+    <script>
+    // TODO: Implement business logic, API calls, and state management
+    (function() {
+        'use strict';
+        
+        // Mock conversation selection
+        const conversationItems = document.querySelectorAll('.conversation-item');
+        const chatArea = document.getElementById('chatArea');
+        const sidebar = document.getElementById('sidebar');
+        
+        conversationItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all items
+                conversationItems.forEach(conv => conv.classList.remove('active', 'bg-whatsapp-light'));
+                
+                // Add active class to clicked item
+                this.classList.add('active', 'bg-whatsapp-light');
+                
+                // Hide sidebar on mobile when conversation is selected
+                if (window.innerWidth < 768) {
+                    sidebar.classList.add('hidden');
+                    chatArea.classList.remove('hidden');
+                }
+                
+                // TODO: Load conversation messages from API
+                console.log('Selected conversation:', this.dataset.conversationId);
+            });
+        });
+        
+        // Mobile sidebar toggle
+        const sidebarToggle = chatArea.querySelector('[data-event="click:toggleSidebar"]');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.remove('hidden');
+                if (window.innerWidth < 768) {
+                    chatArea.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Message input handling
+        const messageInput = document.querySelector('[data-bind="messageInput"]');
+        const sendButton = document.querySelector('[data-event="click:sendMessage"]');
+        
+        if (messageInput && sendButton) {
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            sendButton.addEventListener('click', sendMessage);
+        }
+        
+        function sendMessage() {
+            const input = document.querySelector('[data-bind="messageInput"]');
+            const message = input.value.trim();
+            
+            if (message) {
+                // TODO: Send message via WebSocket/API
+                console.log('Sending message:', message);
+                
+                // Add message to UI (mock implementation)
+                addMessageToChat(message, true);
+                input.value = '';
+                
+                // Simulate typing indicator and response
+                setTimeout(() => {
+                    showTypingIndicator();
+                    setTimeout(() => {
+                        hideTypingIndicator();
+                        addMessageToChat("Thanks for your message! I'll get back to you soon.", false);
+                    }, 2000);
+                }, 1000);
+            }
+        }
+        
+        function addMessageToChat(content, isSent) {
+            const messagesContainer = document.querySelector('.overflow-y-auto.space-y-4');
+            const messageDiv = document.createElement('div');
+            const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.className = `flex ${isSent ? 'justify-end' : 'justify-start'}`;
+            messageDiv.innerHTML = `
+                <div class="max-w-xs lg:max-w-md">
+                    <div class="${isSent ? 'bg-whatsapp-bubble-sent' : 'bg-white'} rounded-lg ${isSent ? 'rounded-tr-sm' : 'rounded-tl-sm'} p-3 shadow-sm">
+                        <p class="text-whatsapp-dark text-sm">${content}</p>
+                        <div class="flex items-center ${isSent ? 'justify-end' : 'justify-between'} mt-1 ${isSent ? 'space-x-1' : ''}">
+                            <span class="text-xs text-whatsapp-gray">${timestamp}</span>
+                            ${isSent ? '<i class="fas fa-check text-whatsapp-gray text-xs"></i>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const typingIndicator = document.getElementById('typingIndicator');
+            messagesContainer.insertBefore(messageDiv, typingIndicator);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.style.display = 'flex';
+                const messagesContainer = document.querySelector('.overflow-y-auto.space-y-4');
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+        
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.style.display = 'none';
+            }
+        }
+        
+        // Responsive behavior
+        function handleResize() {
+            if (window.innerWidth >= 768) {
+                sidebar.classList.remove('hidden');
+                chatArea.classList.remove('hidden');
+            }
+        }
+        
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Initial call
+        
+    })();
+    </script>
+</body>
+</html>
